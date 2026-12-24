@@ -57,8 +57,24 @@ public class SecurityConfiguration {
                                                                 "/api/v1/reservations",
                                                                 "/api/v1/demo/reservations/rollback")
                                                 .hasRole("CUSTOMER")
-                                                .requestMatchers(HttpMethod.GET, "/api/v1/reservations/{id: [0-9]+}")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/reservations/{id:[0-9]+}")
                                                 .hasRole("CUSTOMER")
+                                                // Approval Workflows
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/reservations/{id:[0-9]+}/extension")
+                                                .hasRole("CUSTOMER")
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/v1/reservations/{id:[0-9]+}/extension")
+                                                .hasRole("CUSTOMER")
+
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/v1/reservations/{id:[0-9]+}/extension/approve",
+                                                                "/api/v1/reservations/{id:[0-9]+}/extension/reject")
+                                                .hasAnyRole("STORE_ADMIN", "SUPER_ADMIN")
                                                 .anyRequest().denyAll())
                                 .exceptionHandling(errors -> errors
                                                 .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint()))

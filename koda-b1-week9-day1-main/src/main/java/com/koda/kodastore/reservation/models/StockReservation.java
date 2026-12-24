@@ -1,5 +1,6 @@
 package com.koda.kodastore.reservation.models;
 
+import java.time.Duration;
 import java.time.Instant;
 
 import jakarta.persistence.Column;
@@ -36,7 +37,7 @@ public class StockReservation {
     @Column(nullable = false, length = 16)
     private ReservationStatus status;
 
-    @Column(name = "expires_at", nullable = false, updatable = false)
+    @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
 
     public StockReservation(long ownerId, long productId, int quantity, Instant expiresAt) {
@@ -53,5 +54,22 @@ public class StockReservation {
         }
         status = ReservationStatus.EXPIRED;
         return true;
+    }
+
+    public boolean isActiveAt(Instant now) {
+        return status == ReservationStatus.HELD
+                && expiresAt.isAfter(now);
+    }
+
+    public void extend(Duration duration, Instant now) {
+        if (!isActiveAt(now)) {
+            throw new IllegalStateException("Reservasi sudah tidak aktif");
+        }
+
+        if (duration.isNegative() || duration.isZero()) {
+            throw new IllegalArgumentException(
+                    "Durasi tambahan harus positif");
+        }
+        expiresAt = expiresAt.plus(duration);
     }
 }

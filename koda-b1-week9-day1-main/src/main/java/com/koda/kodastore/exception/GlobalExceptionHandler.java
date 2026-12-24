@@ -31,6 +31,8 @@ import com.koda.kodastore.notification.exception.NotificationException;
 import com.koda.kodastore.product.exception.InvalidProductRequestException;
 import com.koda.kodastore.product.exception.ProductNotFoundException;
 import com.koda.kodastore.product.exception.ProductRuleViolationException;
+import com.koda.kodastore.reservation.exception.ExtensionConflictException;
+import com.koda.kodastore.reservation.exception.ExtensionNotFoundException;
 import com.koda.kodastore.reservation.exception.ReservationConflicException;
 import com.koda.kodastore.reservation.exception.ReservationNotFoundException;
 import com.koda.kodastore.storage.exception.AttachmentException;
@@ -235,4 +237,16 @@ public class GlobalExceptionHandler {
         public ResponseEntity<ProblemDetail> handleNotification(NotificationException e) {
                 return problem(e.getStatus(), e.getMessage());
         }
+
+        // Approved Status
+        @ExceptionHandler(ExtensionConflictException.class)
+        public ResponseEntity<ProblemDetail> handlerExtensionConflict(ExtensionConflictException e) {
+                return problem(HttpStatus.CONFLICT, e.getMessage());
+        }
+
+        @ExceptionHandler(ExtensionNotFoundException.class)
+        public ResponseEntity<ProblemDetail> handlerExtensionNotFound(ExtensionNotFoundException e) {
+                return problem(HttpStatus.NOT_FOUND, e.getMessage());
+        }
+
 }
