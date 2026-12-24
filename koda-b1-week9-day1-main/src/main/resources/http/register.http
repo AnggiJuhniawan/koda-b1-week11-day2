@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:9099/api/v1
+
+### 0A. Register Customer (jika belum ada)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "customer@kodastore.test",
+  "password": "Customer-Training#123"
+}
+
+### 0B. Register Admin 1 (nanti di-assign STORE_ADMIN via SQL)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin1@kodastore.test",
+  "password": "Training-Only-Pass#123"
+}
+
+### 0C. Register Admin 2 (nanti di-assign STORE_ADMIN via SQL)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin2@kodastore.test",
+  "password": "Training-Only-Pass#456"
+}

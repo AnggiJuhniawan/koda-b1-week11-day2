@@ -1,0 +1,163 @@
+@baseUrl = http://localhost:9099/api/v1
+
+### 1. Login Customer
+# @name customerLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@kodastore.test",
+  "password": "Customer-Training#123"
+}
+
+### 2. Login Admin 1 (STORE_ADMIN)
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin1@kodastore.test",
+  "password": "Training-Only-Pass#123"
+}
+
+### 3. Login Admin 2 (STORE_ADMIN - untuk uji concurrency)
+# @name adminTwoLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin2@kodastore.test",
+  "password": "Training-Only-Pass#456"
+}
+
+@customerToken = {{customerLogin.response.body.$.accessToken}}
+@adminToken = {{adminLogin.response.body.$.accessToken}}
+@adminTwoToken = {{adminTwoLogin.response.body.$.accessToken}}
+
+### 4. Buat Reservasi Awal (CUSTOMER) -> 201 Created / 200 OK
+# @name createReservation
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "productId": 2,
+  "quantity": 1
+}
+
+@reservationId = {{createReservation.response.body.$.id}}
+
+### 5. Submit Pengajuan Perpanjangan (CUSTOMER) -> 201 Created
+POST {{baseUrl}}/reservations/{{reservationId}}/extension
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "reason": "Membutuhkan tambahan waktu untuk menyelesaikan pembayaran."
+}
+
+### 6. Duplicate Submission (CUSTOMER) -> 409 Conflict
+POST {{baseUrl}}/reservations/{{reservationId}}/extension
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "reason": "Membutuhkan tambahan waktu lagi."
+}
+
+### 7. Lihat Pengajuan Sendiri (CUSTOMER) -> 200 OK
+GET {{baseUrl}}/reservations/{{reservationId}}/extension
+Authorization: Bearer {{customerToken}}
+
+### 8. Invalid Approval sebagai CUSTOMER -> 403 Forbidden
+POST {{baseUrl}}/reservations/{{reservationId}}/extension/approve
+Authorization: Bearer {{customerToken}}
+
+### 9. Invalid Reject sebagai CUSTOMER -> 403 Forbidden
+POST {{baseUrl}}/reservations/{{reservationId}}/extension/reject
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "reason": "Coba reject pakai akun customer."
+}
+
+### 10. Admin 1 Approve Pengajuan -> 200 OK (expiresAt +5 menit, trigger event AFTER_COMMIT)
+POST {{baseUrl}}/reservations/{{reservationId}}/extension/approve
+Authorization: Bearer {{adminToken}}
+
+### 11. Admin 2 Coba Approve Ulang (Setelah APPROVED) -> 409 Conflict
+POST {{baseUrl}}/reservations/{{reservationId}}/extension/approve
+Authorization: Bearer {{adminTwoToken}}
+
+### 12. Admin 1 Coba Reject Setelah APPROVED -> 409 Conflict
+POST {{baseUrl}}/reservations/{{reservationId}}/extension/reject
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "reason": "Sudah disetujui sebelumnya."
+}
+
+### --- SKENARIO ALTERNATIF: REJECT & CONCURRENT APPROVAL ---
+
+### 13. Buat Reservasi Baru untuk Uji Reject
+# @name createReservationReject
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "productId": 2,
+  "quantity": 1
+}
+
+@rejectReservationId = {{createReservationReject.response.body.$.id}}
+
+### 14. Submit Extension untuk Reservasi Reject
+POST {{baseUrl}}/reservations/{{rejectReservationId}}/extension
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "reason": "Menunggu transfer antarbank."
+}
+
+### 15. Admin 1 Reject Pengajuan -> 200 OK (expiresAt tidak berubah)
+POST {{baseUrl}}/reservations/{{rejectReservationId}}/extension/reject
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "reason": "Alasan belum memenuhi ketentuan perpanjangan."
+}
+
+### 16. Buat Reservasi Baru untuk Uji Concurrent Approval (jalankan #17A & #17B hampir bersamaan)
+# @name createReservationConcurrent
+POST {{baseUrl}}/reservations
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "productId": 2,
+  "quantity": 1
+}
+
+@concurrentReservationId = {{createReservationConcurrent.response.body.$.id}}
+
+### 17. Submit Extension untuk Uji Concurrency
+POST {{baseUrl}}/reservations/{{concurrentReservationId}}/extension
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "reason": "Uji concurrent approval dari dua admin."
+}
+
+### 17A. Concurrent Approve - Admin 1
+POST {{baseUrl}}/reservations/{{concurrentReservationId}}/extension/approve
+Authorization: Bearer {{adminToken}}
+
+### 17B. Concurrent Approve - Admin 2
+POST {{baseUrl}}/reservations/{{concurrentReservationId}}/extension/approve
+Authorization: Bearer {{adminTwoToken}}

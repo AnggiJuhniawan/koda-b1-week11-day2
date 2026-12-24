@@ -100,9 +100,20 @@
 -- SELECT COUNT(*) AS total_notifications FROM resevation_notifications;
 -- Select id, name, stock, version from products order by id;
 
-DELETE FROM reservation_notifications
-WHERE id IN (1, 3, 4, 5, 6, 7);
+-- DELETE FROM reservation_notifications
+-- WHERE id IN (1, 3, 4, 5, 6, 7);
 
-SELECT id, event_id, status, created_at FROM reservation_notifications
-WHERE status = 'UNKNOWN'
-ORDER BY id;
+-- SELECT id, event_id, status, created_at FROM reservation_notifications
+-- WHERE status = 'UNKNOWN'
+-- ORDER BY id;
+
+-- Memberikan role STORE_ADMIN pada kedua akun pengujian.
+INSERT INTO
+    user_roles (user_id, role_code)
+SELECT id, 'STORE_ADMIN'
+FROM app_users
+WHERE
+    email IN (
+        'admin1@kodastore.test',
+        'admin2@kodastore.test'
+    ) ON CONFLICT DO NOTHING;
