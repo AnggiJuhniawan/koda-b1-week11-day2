@@ -19,6 +19,7 @@ import com.koda.kodastore.product.dtos.ProductPageResponse;
 import com.koda.kodastore.product.dtos.ProductResponse;
 import com.koda.kodastore.product.dtos.SaveProductRequest;
 import com.koda.kodastore.product.exception.ProductNotFoundException;
+import com.koda.kodastore.product.services.ProductDetailService;
 import com.koda.kodastore.product.services.ProductService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,6 +42,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ProductController {
         private final ProductService service;
+        private final ProductDetailService detailService;
 
         @Operation(summary = "Get Product by ID", description = "Info Product by ID")
         @ApiResponses({
@@ -55,12 +57,11 @@ public class ProductController {
                 if (id <= 0) {
                         return ResponseEntity.badRequest().build();
                 }
-                // var response = ProductResponse.from(product.get());
-                // return ResponseEntity.ok(
-                // response);
-                return ResponseEntity.of(
-                                service.findById(id)
-                                                .map(ProductResponse::from));
+
+                // return ResponseEntity.of(
+                // service.findById(id)
+                // .map(ProductResponse::from));
+                return ResponseEntity.of(detailService.findById(id));
         }
 
         @GetMapping()

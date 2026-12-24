@@ -12,7 +12,7 @@ GET {{baseUrl}}/actuator/info
 GET {{baseUrl}}/actuator/prometheus
 
 ### PRODUCT
-GET {{baseUrl}}/api/v1/products/1333
+GET {{baseUrl}}/api/v1/products/3
 Accept: application/json
 
 ### CORS
